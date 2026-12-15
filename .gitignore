@@ -1,0 +1,17 @@
+# Local secrets
+.env
+
+# Agent/editor metadata
+AGENTS.md
+.unipi/
+
+# Dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# PocketBase runtime data and generated frontend
+backend/pb_data/
+backend/pb_public/
+
+# PocketBase binary (download separately)
+backend/pocketbase

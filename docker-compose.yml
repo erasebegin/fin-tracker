@@ -1,0 +1,17 @@
+services:
+  fin-tracker:
+    image: alpine:latest
+    container_name: fin-tracker
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      MARKETAUX_API_TOKEN: ${MARKETAUX_API_TOKEN:-}
+    ports:
+      - "8091:8091"
+    working_dir: /
+    volumes:
+      - ./backend/pocketbase:/pocketbase:ro
+      - ./backend/pb_data:/pb_data
+      - ./backend/pb_public:/pb_public:ro
+      - ./backend/pb_hooks:/pb_hooks:ro
+    command: ["/pocketbase","serve","--http=0.0.0.0:8091","--dir=/pb_data","--publicDir=/pb_public","--hooksDir=/pb_hooks"]
