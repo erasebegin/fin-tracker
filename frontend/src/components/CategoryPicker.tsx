@@ -71,8 +71,7 @@ export default function CategoryPicker(props: {
   }
 
   function chooseVisibleCategory(category: Category) {
-    const recommended = props.suggestedCategoryIds?.includes(category.id) ?? false;
-    if (recommended || query().trim() || activeParent()) choose(category.id);
+    if (query().trim() || activeParent()) choose(category.id);
     else chooseParent(category);
   }
 
