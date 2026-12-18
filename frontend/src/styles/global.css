@@ -571,10 +571,13 @@ html[data-theme="dark"] .wallet-mark { color: #24352a; }
 .net-worth-series-label small { color: #929b95; font-size: 9px; }
 .net-worth-series-current { display: grid; justify-items: end; gap: 3px; }
 .net-worth-series-current strong { color: #35423a; font: 700 15px Manrope, sans-serif; letter-spacing: -.3px; }
+.net-worth-series-current strong.is-negative { color: #b15d53; }
 .net-worth-series-current span { color: #929b95; font-size: 9px; }
 .net-worth-chart { display: block; width: 100%; height: auto; margin: 8px 0 2px; overflow: visible; }
 .net-worth-gridline { stroke: #e7ece7; stroke-width: 1; }
+.net-worth-zero-line { stroke: #7c8a80; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .net-worth-axis-label { fill: #87928b; font: 8px "DM Sans", sans-serif; }
+.net-worth-zero-label { fill: #5f6d64; font-weight: 700; }
 .net-worth-latest-dot { stroke: #fbfcfa; stroke-width: 2; }
 .net-worth-series-footer { display: flex; align-items: baseline; gap: 6px; padding: 0 5px; }
 .net-worth-change { font-size: 10px; font-weight: 700; }
@@ -585,11 +588,14 @@ html[data-theme="dark"] .wallet-mark { color: #24352a; }
 html[data-theme="dark"] .net-worth-series { border-color: #2b3a31; background: #19231d; }
 html[data-theme="dark"] .net-worth-series-label strong,
 html[data-theme="dark"] .net-worth-series-current strong { color: #e4ebe6; }
+html[data-theme="dark"] .net-worth-series-current strong.is-negative { color: #efa196; }
 html[data-theme="dark"] .net-worth-series-label small,
 html[data-theme="dark"] .net-worth-series-current span,
 html[data-theme="dark"] .net-worth-series-footer small { color: #9eaca3; }
 html[data-theme="dark"] .net-worth-gridline { stroke: #314037; }
+html[data-theme="dark"] .net-worth-zero-line { stroke: #9eaca3; }
 html[data-theme="dark"] .net-worth-axis-label { fill: #9eaca3; }
+html[data-theme="dark"] .net-worth-zero-label { fill: #c4d0c7; }
 html[data-theme="dark"] .net-worth-latest-dot { stroke: #19231d; }
 html[data-theme="dark"] .net-worth-change.is-up { color: #83c99d; }
 html[data-theme="dark"] .net-worth-change.is-down { color: #efa196; }
