@@ -13,6 +13,9 @@ export interface Wallet extends BaseRecord {
   colour?: string;
   archived: boolean;
   sortOrder: number;
+  accountType?: "debit" | "credit" | "other";
+  creditDueDate?: string;
+  paymentWallet?: string;
 }
 
 export interface Category extends BaseRecord {

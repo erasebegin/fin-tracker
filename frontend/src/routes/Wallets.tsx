@@ -5,7 +5,7 @@ import WalletBalanceMenu from "../components/WalletBalanceMenu";
 import Notice from "../components/Notice";
 import Spinner from "../components/Spinner";
 import { formatCurrency, normalizeColour } from "../lib/format";
-import { money } from "../lib/finance";
+import { dateAtNoon, localDateInput, money } from "../lib/finance";
 import { createRecord, deleteRecord, errorMessage, listAllRecords, newSourceId, updateRecord } from "../lib/pocketbase";
 import type { Wallet } from "../lib/types";
 
@@ -16,6 +16,7 @@ export default function Wallets() {
   const [dialog, setDialog] = createSignal(false);
   const [settingsDialog, setSettingsDialog] = createSignal(false);
   const [editing, setEditing] = createSignal<Wallet>();
+  const [accountType, setAccountType] = createSignal<Wallet["accountType"]>("debit");
   const [balanceTarget, setBalanceTarget] = createSignal<{ wallet: Wallet; anchor: HTMLElement }>();
   const [showArchived, setShowArchived] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
@@ -27,6 +28,7 @@ export default function Wallets() {
   function openEditor(wallet?: Wallet) {
     setError("");
     setEditing(wallet);
+    setAccountType(wallet?.accountType ?? "debit");
     setDialog(true);
   }
 
@@ -42,6 +44,9 @@ export default function Wallets() {
       colour: String(form.get("colour") ?? "#d8e9df"),
       archived: form.has("archived"),
       sortOrder: current?.sortOrder ?? (wallets()?.length ?? 0),
+      accountType: accountType(),
+      creditDueDate: accountType() === "credit" ? dateAtNoon(String(form.get("creditDueDate"))) : "",
+      paymentWallet: accountType() === "credit" ? String(form.get("paymentWallet") ?? "") : "",
     };
     if (!current) data.sourceId = newSourceId();
     setBusy(true);
@@ -121,6 +126,15 @@ export default function Wallets() {
             <label class="field field-wide">Wallet name<input name="name" required maxlength="255" value={editing()?.name ?? ""} placeholder="e.g. Everyday account" /></label>
             <label class="field">Currency<select name="currency" value={(editing()?.currency || "GBP").toUpperCase()}><option value="GBP">GBP · British pound</option><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option><option value="CAD">CAD · Canadian dollar</option><option value="AUD">AUD · Australian dollar</option></select></label>
             <label class="field">Current balance<input name="balance" type="number" step="0.01" value={editing()?.balance ?? 0} /></label>
+            <label class="field">Account type<select name="accountType" value={accountType()} onChange={(event) => setAccountType(event.currentTarget.value as Wallet["accountType"])}><option value="debit">Debit</option><option value="credit">Credit</option><option value="other">Other</option></select></label>
+            <Show when={accountType() === "credit"}>
+              <label class="field">Next payment due<input name="creditDueDate" type="date" required value={editing()?.creditDueDate ? localDateInput(editing()!.creditDueDate) : ""} /></label>
+              <label class="field field-wide">Direct debit account<select name="paymentWallet" required value={editing()?.paymentWallet ?? ""}>
+                <option value="" disabled>Select funding account</option>
+                <For each={(wallets() ?? []).filter((wallet) => !wallet.archived && wallet.id !== editing()?.id && wallet.accountType !== "credit")}>{(wallet) => <option value={wallet.id}>{wallet.name} · {formatCurrency(wallet.balance || 0, wallet.currency || "GBP")}</option>}</For>
+              </select></label>
+              <p class="field-hint field-wide">Enter the next date manually; it can be updated when your card provider changes it.</p>
+            </Show>
             <label class="field">Icon or emoji<input name="icon" maxlength="255" value={editing()?.icon ?? ""} placeholder="e.g. 🏦" /></label>
             <label class="field">Colour<input name="colour" type="color" value={normalizeColour(editing()?.colour)} /></label>
             <Show when={editing()}><label class="field-check field-wide"><input name="archived" type="checkbox" checked={Boolean(editing()?.archived)} /> Archive this wallet</label></Show>

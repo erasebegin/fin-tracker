@@ -8,6 +8,7 @@ import { formatCurrency, normalizeColour } from "../lib/format";
 import BalanceCard from "../components/BalanceCard";
 import NetWorthChart from "../components/NetWorthChart";
 import FinanceNews from "../components/FinanceNews";
+import CreditCardBills from "../components/CreditCardBills";
 import WalletBalanceMenu from "../components/WalletBalanceMenu";
 import TransactionRow from "../components/TransactionRow";
 import Notice from "../components/Notice";
@@ -118,8 +119,8 @@ export default function Dashboard() {
       <Show when={overview.error}><Notice title="Could not load your finances" message={String(overview.error.message || overview.error)} tone="error" /></Show>
       <Show when={overview.loading}><Spinner label="Loading your overview" /></Show>
       <Show when={overview()}>
+        <CreditCardBills wallets={wallets()} allWallets={allWallets()} />
         <NetWorthChart series={netWorth()} baseCurrency={baseCurrency()} />
-        <FinanceNews />
         <section class="panel accounts-overview" aria-label="All account balances">
           <div class="panel-heading accounts-heading">
             <div><div class="eyebrow">YOUR ACCOUNTS</div><h2>All account balances</h2><p class="account-caption">Subtotals stay separate by currency; no conversion applied.</p></div>
@@ -152,6 +153,7 @@ export default function Dashboard() {
             </Show>
           </article>
         </section>
+        <FinanceNews />
       </Show>
       <Show when={balanceTarget()}>
         <WalletBalanceMenu wallet={balanceTarget()!.wallet} anchor={balanceTarget()!.anchor} onClose={() => setBalanceTarget(undefined)} onUpdated={() => { void refetch(); }} />

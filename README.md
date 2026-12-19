@@ -5,11 +5,12 @@ Personal budgeting web app inspired by Cashew, built with Solid.js and PocketBas
 ## Features
 
 - Wallet/account overview with balances and net worth history
+- Credit card due dates with direct debit funding checks
 - Income, expense, and transfer transactions
 - Category management with parent/child categories
 - Budgets, objectives, and tags
 - Description autocomplete with most-used category suggestions
-- Optional finance headlines powered by Marketaux
+- Optional finance headlines powered by Marketaux, loaded only when scrolled into view
 - Light/dark theme and mobile-friendly UI
 
 ## Stack
@@ -62,7 +63,7 @@ pnpm install
 Start PocketBase from the repository root:
 
 ```bash
-./backend/pocketbase serve --http=127.0.0.1:8091 --dir=./backend/pb_data --publicDir=./backend/pb_public --hooksDir=./backend/pb_hooks
+./backend/pocketbase serve --http=127.0.0.1:8091 --dir=./backend/pb_data --publicDir=./backend/pb_public --hooksDir=./backend/pb_hooks --migrationsDir=./backend/pb_migrations
 ```
 
 PocketBase migrations are applied automatically. Create an admin account on first use through `/_/` or the CLI:

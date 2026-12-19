@@ -14,4 +14,5 @@ services:
       - ./backend/pb_data:/pb_data
       - ./backend/pb_public:/pb_public:ro
       - ./backend/pb_hooks:/pb_hooks:ro
-    command: ["/pocketbase","serve","--http=0.0.0.0:8091","--dir=/pb_data","--publicDir=/pb_public","--hooksDir=/pb_hooks"]
+      - ./backend/pb_migrations:/pb_migrations:ro
+    command: ["/pocketbase","serve","--http=0.0.0.0:8091","--dir=/pb_data","--publicDir=/pb_public","--hooksDir=/pb_hooks","--migrationsDir=/pb_migrations"]

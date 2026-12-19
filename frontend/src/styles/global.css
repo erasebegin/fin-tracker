@@ -323,6 +323,46 @@ html[data-theme="dark"] .finance-news-meta,
 html[data-theme="dark"] .finance-news-state,
 html[data-theme="dark"] .finance-news-heading small { color: #9eaca3; }
 
+/* Credit card due dates and direct debit funding */
+.credit-bills-panel { margin-bottom: 16px; }
+.credit-bills-heading .text-link { display: inline-flex; align-items: center; gap: 4px; }
+.credit-bills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 11px; padding: 0 18px 18px; }
+.credit-bill-card { --bill-color: #43866a; --bill-surface: #f4faf5; min-width: 0; padding: 14px; border: 1px solid #e4ebe5; border-top: 3px solid var(--bill-color); border-radius: 11px; background: var(--bill-surface); }
+.credit-bill-card.is-approaching { --bill-color: #a98338; --bill-surface: #fdfaf2; }
+.credit-bill-card.is-urgent { --bill-color: #c07738; --bill-surface: #fff7ef; }
+.credit-bill-card.is-critical { --bill-color: #c6544a; --bill-surface: #fff5f3; }
+.credit-bill-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.credit-bill-identity { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.credit-bill-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--bill-color) 12%, white); color: var(--bill-color); }
+.credit-bill-identity > div { display: grid; gap: 3px; min-width: 0; }
+.credit-bill-identity strong { overflow: hidden; color: #344038; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.credit-bill-identity small { color: #929b95; font-size: 9px; }
+.credit-bill-due-label { flex: 0 0 auto; padding: 4px 7px; border-radius: 6px; background: color-mix(in srgb, var(--bill-color) 10%, white); color: var(--bill-color); font-size: 9px; font-weight: 700; white-space: nowrap; }
+.credit-bill-details { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 15px 0 12px; }
+.credit-bill-balance { display: grid; gap: 4px; }
+.credit-bill-balance small { color: #87928b; font-size: 9px; }
+.credit-bill-balance strong { color: #35423a; font: 700 20px Manrope, sans-serif; letter-spacing: -.5px; }
+.credit-bill-date { display: flex; align-items: center; gap: 4px; color: var(--bill-color); font-size: 9px; white-space: nowrap; }
+.credit-bill-funding { display: flex; align-items: center; gap: 8px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--bill-color) 15%, transparent); }
+.credit-bill-funding-icon { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; border-radius: 50%; background: #e3f1e7; color: #388052; }
+.credit-bill-funding > div { display: grid; gap: 3px; min-width: 0; }
+.credit-bill-funding strong { color: #388052; font-size: 10px; }
+.credit-bill-funding small { overflow: hidden; color: #87928b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.credit-bill-funding.is-bad strong { color: #b24e45; }
+.credit-bill-funding.is-bad .credit-bill-funding-icon { background: #f5dfda; color: #b24e45; }
+.credit-bill-funding.is-warning strong { color: #a46c30; }
+.credit-bill-funding.is-warning .credit-bill-funding-icon { background: #f6e9d6; color: #a46c30; }
+html[data-theme="dark"] .credit-bill-card { border-color: #34443a; background: color-mix(in srgb, var(--bill-color) 7%, #19231d); }
+html[data-theme="dark"] .credit-bill-identity strong,
+html[data-theme="dark"] .credit-bill-balance strong { color: #e4ebe6; }
+html[data-theme="dark"] .credit-bill-due-label { background: color-mix(in srgb, var(--bill-color) 20%, #19231d); }
+html[data-theme="dark"] .credit-bill-icon { background: color-mix(in srgb, var(--bill-color) 20%, #19231d); }
+html[data-theme="dark"] .credit-bill-funding strong { color: #83c99d; }
+html[data-theme="dark"] .credit-bill-funding.is-bad strong { color: #efa196; }
+html[data-theme="dark"] .credit-bill-funding.is-warning strong { color: #e3b77e; }
+html[data-theme="dark"] .credit-bill-funding-icon { background: #263b2c; }
+@media (max-width: 480px) { .credit-bills-grid { padding-right: 13px; padding-left: 13px; } }
+
 /* Dashboard: clear per-currency totals and every active wallet */
 .accounts-overview { margin-bottom: 16px; }
 .accounts-heading { align-items: flex-start; }
