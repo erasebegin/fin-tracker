@@ -7,14 +7,24 @@ import CategoryIcon from "../components/CategoryIcon";
 import SearchBar from "../components/SearchBar";
 import WalletBadge from "../components/WalletBadge";
 import CategoryPicker from "../components/CategoryPicker";
-import { CalendarDays, Filter, Trash2 } from "lucide-solid";
-import { formatCurrency, formatDate } from "../lib/format";
+import { CalendarDays, ChevronLeft, ChevronRight, Filter, Trash2 } from "lucide-solid";
+import { formatCurrency } from "../lib/format";
 import { dateAtNoon, groupTransferTransactions, localDateInput, money, transactionSignedAmount, type TransactionView } from "../lib/finance";
 import { createRecord, deleteRecord, errorMessage, listAllRecords, newSourceId, updateRecord } from "../lib/pocketbase";
 import type { Category, Transaction, Wallet } from "../lib/types";
 
 const PAGE_SIZE = 50;
 type TransactionType = "expense" | "income" | "transfer";
+
+function monthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function dayHeading(date: string): string {
+  const parsed = new Date(`${date}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(parsed);
+}
 
 interface TransactionData {
   transactions: Transaction[];
@@ -42,6 +52,7 @@ export default function Transactions() {
   const [startDate, setStartDate] = createSignal("");
   const [endDate, setEndDate] = createSignal("");
   const [showFilters, setShowFilters] = createSignal(false);
+  const [month, setMonth] = createSignal(monthKey(new Date()));
   const [page, setPage] = createSignal(1);
   const [dialog, setDialog] = createSignal(false);
   const [editing, setEditing] = createSignal<Transaction>();
@@ -154,6 +165,7 @@ export default function Transactions() {
     const isTransfer = Boolean(transaction.transferId);
     const searchText = `${transaction.name} ${transaction.note ?? ""} ${viewCategoryName(view)} ${viewWalletLabel(view)}`.toLowerCase();
     const transactionDate = transaction.date?.slice(0, 10) ?? "";
+    const matchesMonth = transactionDate.slice(0, 7) === month();
     const matchesKind = kind() === "all"
       || (kind() === "transfer" ? isTransfer : !isTransfer && (kind() === "income" ? transaction.income : !transaction.income));
     const matchesWallet = walletId() === "all"
@@ -161,6 +173,7 @@ export default function Transactions() {
       || view.counterpart?.wallet === walletId();
     const matchesCategory = categoryId() === "all" || (!isTransfer && transaction.category === categoryId());
     return (!query() || searchText.includes(query().toLowerCase()))
+      && matchesMonth
       && matchesKind
       && matchesWallet
       && matchesCategory
@@ -169,6 +182,28 @@ export default function Transactions() {
   });
   const totalPages = () => Math.max(1, Math.ceil(filtered().length / PAGE_SIZE));
   const visible = () => filtered().slice((page() - 1) * PAGE_SIZE, page() * PAGE_SIZE);
+  const monthDate = () => {
+    const [year, monthNumber] = month().split("-").map(Number);
+    return new Date(year, (monthNumber || 1) - 1, 1);
+  };
+  const monthLabel = () => new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(monthDate());
+  const currentMonth = () => monthKey(new Date());
+  function shiftMonth(delta: number) {
+    const next = monthDate();
+    next.setMonth(next.getMonth() + delta);
+    setMonth(monthKey(next));
+    setPage(1);
+  }
+  const dayGroups = createMemo(() => {
+    const groups: { date: string; label: string; items: TransactionView[] }[] = [];
+    for (const view of visible()) {
+      const date = view.transaction.date?.slice(0, 10) ?? "";
+      const last = groups[groups.length - 1];
+      if (last && last.date === date) last.items.push(view);
+      else groups.push({ date, label: dayHeading(date), items: [view] });
+    }
+    return groups;
+  });
   const activeFilterCount = () => [kind() !== "all", walletId() !== "all", categoryId() !== "all", Boolean(startDate()), Boolean(endDate())].filter(Boolean).length;
   const transferFromWallet = () => wallet(transferFromWalletId());
   const transferToWallet = () => wallet(transferToWalletId());
@@ -392,6 +427,12 @@ export default function Transactions() {
     <section class="page transactions-page">
       <Show when={error()}><Notice tone="error" title="Transaction update" message={error()} /></Show>
       <section class="panel page-panel">
+        <div class="month-nav" role="group" aria-label="Month navigation">
+          <button class="button button-quiet button-small month-nav-step" type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+          <span class="month-nav-label" aria-live="polite">{monthLabel()}</span>
+          <button class="button button-quiet button-small month-nav-step" type="button" aria-label="Next month" onClick={() => shiftMonth(1)}><ChevronRight size={16} aria-hidden="true" /></button>
+          <Show when={month() !== currentMonth()}><button class="button button-quiet button-small month-nav-today" type="button" onClick={() => { setMonth(currentMonth()); setPage(1); }}>This month</button></Show>
+        </div>
         <div class="toolbar transaction-toolbar">
           <div class="transaction-search-row">
             <SearchBar value={query()} onInput={(value) => updateFilter(setQuery, value)} placeholder="Search transactions" />
@@ -414,36 +455,42 @@ export default function Transactions() {
         </div>
         <Show when={!data.loading} fallback={<Spinner label="Loading transactions" />}>
           <Show when={visible().length > 0} fallback={<div class="empty-state"><Show when={data.error} fallback={<><span class="empty-mark">↕</span><strong>{filtered().length ? "No transactions on this page" : "No transactions found"}</strong><p>Clear filters or add a transaction to get started.</p></>}><strong>Could not load transactions</strong><p>{errorMessage(data.error)}</p></Show></div>}>
-            <div class="table-scroll transaction-desktop-table"><table class="data-table"><thead><tr><th>Transaction</th><th>Date</th><th>Wallet</th><th>Status</th><th>Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
-              <tbody><For each={visible()}>{(view) => {
+            <div class="table-scroll transaction-desktop-table"><table class="data-table"><thead><tr><th>Transaction</th><th>Wallet</th><th>Status</th><th>Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody><For each={dayGroups()}>{(group) => <>
+                <tr class="transaction-day-row"><td colSpan={5}><span class="transaction-day-divider"><span class="day-rule" aria-hidden="true" /><span class="transaction-day-label">{group.label || group.date}</span><span class="day-rule" aria-hidden="true" /></span></td></tr>
+                <For each={group.items}>{(view) => {
+                  const transaction = view.transaction;
+                  const isTransfer = Boolean(transaction.transferId);
+                  const paid = transaction.paid && (view.counterpart?.paid ?? true);
+                  return <tr>
+                    <td><span class="table-identity"><CategoryIcon label={viewCategoryName(view)} icon={isTransfer ? "arrow-right-left" : category(transaction.category)?.icon} size={16} /><span class="table-copy"><strong>{transaction.name}</strong><small>{viewCategoryName(view)}{transaction.note ? ` · ${transaction.note}` : ""}</small></span></span></td>
+                    <td><Show when={view.counterpart} fallback={<WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact />}><div class="wallet-pair"><WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact /><span class="wallet-pair-arrow" aria-hidden="true">→</span><WalletBadge name={wallet(view.counterpart?.wallet)?.name} colour={wallet(view.counterpart?.wallet)?.colour} compact /></div></Show></td>
+                    <td><span class={`status-pill ${paid ? "" : "status-muted"}`}>{paid ? "Paid" : "Pending"}</span></td>
+                    <td class={`table-money ${isTransfer ? "transfer-amount-label" : transaction.income ? "amount-positive" : "amount-negative"}`}>{viewAmountLabel(view)}</td>
+                    <td class="row-actions"><button class="button button-quiet button-small" type="button" onClick={() => openEditor(transaction)}>Edit</button></td>
+                  </tr>;
+                }}</For>
+              </>}</For></tbody>
+            </table></div>
+            <div class="transaction-mobile-list"><For each={dayGroups()}>{(group) => <>
+              <div class="transaction-day-heading"><span class="day-rule" aria-hidden="true" /><span class="transaction-day-label">{group.label || group.date}</span><span class="day-rule" aria-hidden="true" /></div>
+              <For each={group.items}>{(view) => {
                 const transaction = view.transaction;
                 const isTransfer = Boolean(transaction.transferId);
                 const paid = transaction.paid && (view.counterpart?.paid ?? true);
-                return <tr>
-                  <td><span class="table-identity"><CategoryIcon label={viewCategoryName(view)} icon={isTransfer ? "arrow-right-left" : category(transaction.category)?.icon} size={16} /><span class="table-copy"><strong>{transaction.name}</strong><small>{viewCategoryName(view)}{transaction.note ? ` · ${transaction.note}` : ""}</small></span></span></td>
-                  <td><Show when={view.counterpart} fallback={<WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact />}><div class="wallet-pair"><WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact /><span class="wallet-pair-arrow" aria-hidden="true">→</span><WalletBadge name={wallet(view.counterpart?.wallet)?.name} colour={wallet(view.counterpart?.wallet)?.colour} compact /></div></Show></td>
-                  <td><span class={`status-pill ${paid ? "" : "status-muted"}`}>{paid ? "Paid" : "Pending"}</span></td>
-                  <td class={`table-money ${isTransfer ? "transfer-amount-label" : transaction.income ? "amount-positive" : "amount-negative"}`}>{viewAmountLabel(view)}</td>
-                  <td class="row-actions"><button class="button button-quiet button-small" type="button" onClick={() => openEditor(transaction)}>Edit</button></td>
-                </tr>;
-              }}</For></tbody>
-            </table></div>
-            <div class="transaction-mobile-list"><For each={visible()}>{(view) => {
-              const transaction = view.transaction;
-              const isTransfer = Boolean(transaction.transferId);
-              const paid = transaction.paid && (view.counterpart?.paid ?? true);
-              return <div class="mobile-transaction-entry">
-                <button class="mobile-transaction-card" type="button" onClick={() => openEditor(transaction)} aria-label={`Edit ${isTransfer ? "transfer" : transaction.name}`}>
-                  <span class="mobile-transaction-heading">
-                    <span class="mobile-transaction-identity"><CategoryIcon label={viewCategoryName(view)} icon={isTransfer ? "arrow-right-left" : category(transaction.category)?.icon} colour={category(transaction.category)?.colour} size={17} /><span class="mobile-transaction-name"><strong>{transaction.name}</strong><small>{viewCategoryName(view)} · {formatDate(transaction.date)}</small></span></span>
-                    <strong class={`mobile-transaction-amount ${isTransfer ? "transfer-amount-label" : transaction.income ? "amount-positive" : "amount-negative"}`}>{viewAmountLabel(view)}</strong>
-                  </span>
-                  <span class="mobile-transaction-meta"><span><small>{isTransfer ? "Accounts" : "Wallet"}</small><Show when={view.counterpart} fallback={<WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact />}><span class="wallet-pair"><WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact /><span class="wallet-pair-arrow" aria-hidden="true">→</span><WalletBadge name={wallet(view.counterpart?.wallet)?.name} colour={wallet(view.counterpart?.wallet)?.colour} compact /></span></Show></span><span><small>Status</small><strong><span class={`status-pill ${paid ? "" : "status-muted"}`}>{paid ? "Paid" : "Pending"}</span></strong></span></span>
-                  <Show when={transaction.note}><span class="mobile-transaction-note">{transaction.note}</span></Show>
-                  <span class="mobile-card-hint">Tap transaction to edit <span aria-hidden="true">↗</span></span>
-                </button>
-              </div>;
-            }}</For></div>
+                return <div class="mobile-transaction-entry">
+                  <button class="mobile-transaction-card" type="button" onClick={() => openEditor(transaction)} aria-label={`Edit ${isTransfer ? "transfer" : transaction.name}`}>
+                    <span class="mobile-transaction-heading">
+                      <span class="mobile-transaction-identity"><CategoryIcon label={viewCategoryName(view)} icon={isTransfer ? "arrow-right-left" : category(transaction.category)?.icon} colour={category(transaction.category)?.colour} size={17} /><span class="mobile-transaction-name"><strong>{transaction.name}</strong><small>{viewCategoryName(view)}</small></span></span>
+                      <strong class={`mobile-transaction-amount ${isTransfer ? "transfer-amount-label" : transaction.income ? "amount-positive" : "amount-negative"}`}>{viewAmountLabel(view)}</strong>
+                    </span>
+                    <span class="mobile-transaction-meta"><span><small>{isTransfer ? "Accounts" : "Wallet"}</small><Show when={view.counterpart} fallback={<WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact />}><span class="wallet-pair"><WalletBadge name={wallet(transaction.wallet)?.name} colour={wallet(transaction.wallet)?.colour} compact /><span class="wallet-pair-arrow" aria-hidden="true">→</span><WalletBadge name={wallet(view.counterpart?.wallet)?.name} colour={wallet(view.counterpart?.wallet)?.colour} compact /></span></Show></span><span><small>Status</small><strong><span class={`status-pill ${paid ? "" : "status-muted"}`}>{paid ? "Paid" : "Pending"}</span></strong></span></span>
+                    <Show when={transaction.note}><span class="mobile-transaction-note">{transaction.note}</span></Show>
+                    <span class="mobile-card-hint">Tap transaction to edit <span aria-hidden="true">↗</span></span>
+                  </button>
+                </div>;
+              }}</For>
+            </>}</For></div>
             <div class="pagination"><span>Showing {Math.min(filtered().length, (page() - 1) * PAGE_SIZE + 1)}–{Math.min(filtered().length, page() * PAGE_SIZE)} of {filtered().length}</span><div><button class="button button-quiet button-small" type="button" disabled={page() <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page()} of {totalPages()}</span><button class="button button-quiet button-small" type="button" disabled={page() >= totalPages()} onClick={() => setPage((value) => Math.min(totalPages(), value + 1))}>Next</button></div></div>
           </Show>
         </Show>

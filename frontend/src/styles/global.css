@@ -210,6 +210,16 @@ textarea { resize: vertical; }
 .select-filter select, .inline-setting select { height: 36px; padding: 0 28px 0 10px; border: 1px solid #e7ebe6; border-radius: 8px; background: #fff; color: #66736a; font-size: 11px; }
 .date-field input { min-width: 128px; height: 36px; }
 .transaction-toolbar { flex-wrap: wrap; }
+.month-nav { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid #eef0ed; }
+.month-nav-step { display: inline-flex; justify-content: center; width: 32px; height: 32px; padding: 0; border-color: #e4e9e3; }
+.month-nav-label { min-width: 150px; color: #344038; font-size: 13px; font-weight: 700; text-align: center; }
+.month-nav-today { min-height: 32px; margin-left: auto; border-color: #e4e9e3; color: #4d6a57; font-size: 10px; }
+.transaction-day-row td { padding: 14px 15px 6px; border-bottom: 0; }
+.transaction-day-row:hover { background: transparent; }
+.transaction-day-heading { display: flex; align-items: center; gap: 10px; padding: 10px 2px 2px 0; }
+.transaction-day-heading:first-child { padding-top: 4px; }
+.day-rule { flex: 1 1 auto; height: 1px; background: #e4e9e3; }
+.transaction-day-label { color: #5d6e62; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
 .transaction-search-row { display: flex; align-items: center; gap: 9px; width: 100%; }
 .transaction-search-row .search-field { flex: 1 1 auto; width: min(330px, 100%); }
 .filter-toggle { flex: 0 0 auto; min-height: 36px; border-color: #e4e9e3; }
@@ -574,10 +584,16 @@ html[data-theme="dark"] .wallet-row,
 html[data-theme="dark"] .settings-row,
 html[data-theme="dark"] .objective-bottom,
 html[data-theme="dark"] .toolbar,
+html[data-theme="dark"] .month-nav,
 html[data-theme="dark"] .mobile-transaction-entry,
 html[data-theme="dark"] .mobile-transaction-meta,
 html[data-theme="dark"] .data-table th,
 html[data-theme="dark"] .data-table td { border-color: #2a3930; }
+html[data-theme="dark"] .month-nav-label { color: #d9e3dc; }
+html[data-theme="dark"] .transaction-day-label { color: #a8b6ac; }
+html[data-theme="dark"] .day-rule { background: #2a3930; }
+html[data-theme="dark"] .month-nav-step,
+html[data-theme="dark"] .month-nav-today { border-color: #2a3930; color: #a8b6ac; }
 html[data-theme="dark"] .data-table tbody tr:hover,
 html[data-theme="dark"] .mobile-transaction-card:hover,
 html[data-theme="dark"] .mobile-transaction-card:focus-visible { background: #202c24; }
