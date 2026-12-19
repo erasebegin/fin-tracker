@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createResource, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import Modal from "../components/Modal";
 import Notice from "../components/Notice";
@@ -71,6 +71,29 @@ export default function Transactions() {
   const [activeDescriptionSuggestion, setActiveDescriptionSuggestion] = createSignal(-1);
   let descriptionInput!: HTMLInputElement;
   let transferFromInput!: HTMLSelectElement;
+  let modalHistoryEntry = false;
+
+  function closeEditor() {
+    if (!dialog()) return;
+    setDialog(false);
+    setEditing(undefined);
+    setTransferCounterpart(undefined);
+    if (modalHistoryEntry) {
+      modalHistoryEntry = false;
+      window.history.back();
+    }
+  }
+
+  function handleModalPopState() {
+    if (!dialog()) return;
+    modalHistoryEntry = false;
+    setDialog(false);
+    setEditing(undefined);
+    setTransferCounterpart(undefined);
+  }
+
+  onMount(() => window.addEventListener("popstate", handleModalPopState));
+  onCleanup(() => window.removeEventListener("popstate", handleModalPopState));
 
   const previousTitles = createMemo(() => {
     const titles = new Map<string, { name: string; count: number; latest: number }>();
@@ -243,6 +266,10 @@ export default function Transactions() {
     setTransferFromAmount(outgoing ? String(Math.abs(outgoing.amount)) : "");
     setTransferToAmount(incoming ? String(Math.abs(incoming.amount)) : outgoing ? String(Math.abs(outgoing.amount)) : "");
     setTransferToAmountOverridden(Boolean(incoming && Math.abs(incoming.amount) !== Math.abs(outgoing?.amount ?? 0)));
+    if (!dialog()) {
+      window.history.pushState(window.history.state, "", window.location.href);
+      modalHistoryEntry = true;
+    }
     setDialog(true);
   }
 
@@ -383,9 +410,7 @@ export default function Transactions() {
       }
 
       await changeWalletBalances(deltas);
-      setDialog(false);
-      setEditing(undefined);
-      setTransferCounterpart(undefined);
+      closeEditor();
       setRevision((value) => value + 1);
     } catch (reason) {
       setError(errorMessage(reason));
@@ -404,9 +429,7 @@ export default function Transactions() {
     try {
       await Promise.all(records.map((record) => deleteRecord("transactions", record.id)));
       if (records.some((record) => record.id === editing()?.id)) {
-        setDialog(false);
-        setEditing(undefined);
-        setTransferCounterpart(undefined);
+        closeEditor();
       }
       const deltas = new Map<string, number>();
       for (const record of records) {
@@ -498,7 +521,7 @@ export default function Transactions() {
       <Show when={dialog()}>
         <Modal
           title={editing() ? transactionType() === "transfer" ? "Edit transfer" : "Edit transaction" : transactionType() === "transfer" ? "New transfer" : transactionType() === "income" ? "Add income" : "Add expense"}
-          onClose={() => setDialog(false)}
+          onClose={closeEditor}
           headerAction={editing() ? <button class="icon-button icon-button-danger" type="button" aria-label={transactionType() === "transfer" ? "Delete transfer" : "Delete transaction"} title={transactionType() === "transfer" ? "Delete transfer" : "Delete transaction"} onClick={() => { const transaction = editing(); if (transaction) void remove(transaction); }}><Trash2 size={16} aria-hidden="true" /></button> : undefined}
         >
           <form class="form-grid" onSubmit={(event) => void save(event)}>
@@ -593,7 +616,7 @@ export default function Transactions() {
             <label class="field field-wide">Note<textarea name="note" rows="3" maxlength="10000" value={editing()?.note ?? ""} placeholder="Optional details" /></label>
             <label class="field-check field-wide"><input name="paid" type="checkbox" checked={editing() ? Boolean(editing()?.paid && (!transferCounterpart() || transferCounterpart()?.paid)) : true} /> {transactionType() === "income" ? "Mark as received" : transactionType() === "transfer" ? "Mark as completed" : "Mark as paid"}</label>
             <Show when={error()}><div class="field-wide"><Notice tone="error" message={error()} /></div></Show>
-            <footer class="modal-actions field-wide"><button class="button button-quiet" type="button" onClick={() => setDialog(false)}>Cancel</button><button class="button button-primary" type="submit" disabled={busy()}>{busy() ? "Saving…" : transactionType() === "transfer" ? "Save transfer" : transactionType() === "income" ? "Save income" : "Save expense"}</button></footer>
+            <footer class="modal-actions field-wide"><button class="button button-quiet" type="button" onClick={closeEditor}>Cancel</button><button class="button button-primary" type="submit" disabled={busy()}>{busy() ? "Saving…" : transactionType() === "transfer" ? "Save transfer" : transactionType() === "income" ? "Save income" : "Save expense"}</button></footer>
           </form>
         </Modal>
       </Show>

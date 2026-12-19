@@ -16,6 +16,8 @@ export interface Wallet extends BaseRecord {
   accountType?: "debit" | "credit" | "other";
   creditDueDate?: string;
   paymentWallet?: string;
+  creditBalanceToClear?: number;
+  creditBalanceOverrideEnabled?: boolean;
 }
 
 export interface Category extends BaseRecord {

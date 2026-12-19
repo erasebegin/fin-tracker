@@ -119,7 +119,7 @@ export default function Dashboard() {
       <Show when={overview.error}><Notice title="Could not load your finances" message={String(overview.error.message || overview.error)} tone="error" /></Show>
       <Show when={overview.loading}><Spinner label="Loading your overview" /></Show>
       <Show when={overview()}>
-        <CreditCardBills wallets={wallets()} allWallets={allWallets()} />
+        <CreditCardBills wallets={wallets()} allWallets={allWallets()} onUpdated={() => { void refetch(); }} />
         <NetWorthChart series={netWorth()} baseCurrency={baseCurrency()} />
         <section class="panel accounts-overview" aria-label="All account balances">
           <div class="panel-heading accounts-heading">

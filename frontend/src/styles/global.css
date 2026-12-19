@@ -349,9 +349,15 @@ html[data-theme="dark"] .finance-news-heading small { color: #9eaca3; }
 .credit-bill-identity small { color: #929b95; font-size: 9px; }
 .credit-bill-due-label { flex: 0 0 auto; padding: 4px 7px; border-radius: 6px; background: color-mix(in srgb, var(--bill-color) 10%, white); color: var(--bill-color); font-size: 9px; font-weight: 700; white-space: nowrap; }
 .credit-bill-details { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 15px 0 12px; }
+.credit-bill-balance-row { display: flex; align-items: center; gap: 6px; }
 .credit-bill-balance { display: grid; gap: 4px; }
 .credit-bill-balance small { color: #87928b; font-size: 9px; }
 .credit-bill-balance strong { color: #35423a; font: 700 20px Manrope, sans-serif; letter-spacing: -.5px; }
+.credit-bill-edit { display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; padding: 0; border: 1px solid #dfe8df; border-radius: 7px; background: #fff; color: #66836d; }
+.credit-bill-edit:hover { background: #edf5ee; color: #2f7b58; }
+.credit-bill-edit-form { grid-template-columns: 1fr; }
+.credit-bill-edit-form .field-hint { margin-top: -3px; color: #87928b; font-size: 10px; line-height: 1.5; }
+.credit-bill-edit-form .modal-actions { flex-wrap: wrap; }
 .credit-bill-date { display: flex; align-items: center; gap: 4px; color: var(--bill-color); font-size: 9px; white-space: nowrap; }
 .credit-bill-funding { display: flex; align-items: center; gap: 8px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--bill-color) 15%, transparent); }
 .credit-bill-funding-icon { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; border-radius: 50%; background: #e3f1e7; color: #388052; }
@@ -367,6 +373,8 @@ html[data-theme="dark"] .credit-bill-identity strong,
 html[data-theme="dark"] .credit-bill-balance strong { color: #e4ebe6; }
 html[data-theme="dark"] .credit-bill-due-label { background: color-mix(in srgb, var(--bill-color) 20%, #19231d); }
 html[data-theme="dark"] .credit-bill-icon { background: color-mix(in srgb, var(--bill-color) 20%, #19231d); }
+html[data-theme="dark"] .credit-bill-edit { border-color: #3a4b3f; background: #202c24; color: #9eac9f; }
+html[data-theme="dark"] .credit-bill-edit:hover { background: #2a3b2e; color: #a4d5b1; }
 html[data-theme="dark"] .credit-bill-funding strong { color: #83c99d; }
 html[data-theme="dark"] .credit-bill-funding.is-bad strong { color: #efa196; }
 html[data-theme="dark"] .credit-bill-funding.is-warning strong { color: #e3b77e; }
