@@ -3,6 +3,7 @@ import { A } from "@solidjs/router";
 import { AlertTriangle, ArrowRight, CalendarDays, Check, Pencil, WalletCards } from "lucide-solid";
 import type { Wallet } from "../lib/types";
 import { formatCurrency } from "../lib/format";
+import { dateAtNoon, localDateInput } from "../lib/finance";
 import { errorMessage, updateRecord } from "../lib/pocketbase";
 import Modal from "./Modal";
 import Notice from "./Notice";
@@ -37,9 +38,17 @@ function balanceToClear(card: Wallet): number {
   return Math.max(0, -(Number(card.balance) || 0));
 }
 
+function constrainAmountInput(value: string): string {
+  const normalized = value.replace(",", ".").replace(/[^0-9.]/g, "");
+  if (!normalized) return "";
+  const [whole, ...fraction] = normalized.split(".");
+  return fraction.length ? `${whole || "0"}.${fraction.join("").slice(0, 2)}` : whole;
+}
+
 export default function CreditCardBills(props: { wallets: Wallet[]; allWallets: Wallet[]; onUpdated: () => void }) {
   const [editingCard, setEditingCard] = createSignal<Wallet>();
   const [amount, setAmount] = createSignal("");
+  const [dueDate, setDueDate] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal("");
   const cards = () => props.wallets.filter((wallet) => wallet.accountType === "credit");
@@ -47,7 +56,8 @@ export default function CreditCardBills(props: { wallets: Wallet[]; allWallets: 
 
   function editBalance(card: Wallet) {
     setError("");
-    setAmount(String(balanceToClear(card)));
+    setAmount(balanceToClear(card).toFixed(2));
+    setDueDate(card.creditDueDate ? localDateInput(card.creditDueDate) : "");
     setEditingCard(card);
   }
 
@@ -57,15 +67,17 @@ export default function CreditCardBills(props: { wallets: Wallet[]; allWallets: 
     if (!card) return;
     const entered = String(new FormData(event.currentTarget as HTMLFormElement).get("amount") ?? "").trim().replace(",", ".");
     const value = Number(entered);
-    if (!entered || !Number.isFinite(value) || value < 0) {
-      setError("Enter a valid amount of zero or more.");
+    if (!/^\d+(\.\d{0,2})?$/.test(entered) || !Number.isFinite(value) || value < 0) {
+      setError("Enter a valid amount with no more than two decimal places.");
       return;
     }
 
+    const originalDueDate = card.creditDueDate ? localDateInput(card.creditDueDate) : "";
+    const dueDateUpdate = dueDate() === originalDueDate ? {} : { creditDueDate: dueDate() ? dateAtNoon(dueDate()) : "" };
     setBusy(true);
     setError("");
     try {
-      await updateRecord("wallets", card.id, { creditBalanceToClear: value, creditBalanceOverrideEnabled: true });
+      await updateRecord("wallets", card.id, { creditBalanceToClear: Number(value.toFixed(2)), creditBalanceOverrideEnabled: true, ...dueDateUpdate });
       setEditingCard(undefined);
       props.onUpdated();
     } catch (reason) {
@@ -78,10 +90,12 @@ export default function CreditCardBills(props: { wallets: Wallet[]; allWallets: 
   async function resetOverride() {
     const card = editingCard();
     if (!card) return;
+    const originalDueDate = card.creditDueDate ? localDateInput(card.creditDueDate) : "";
+    const dueDateUpdate = dueDate() === originalDueDate ? {} : { creditDueDate: dueDate() ? dateAtNoon(dueDate()) : "" };
     setBusy(true);
     setError("");
     try {
-      await updateRecord("wallets", card.id, { creditBalanceToClear: 0, creditBalanceOverrideEnabled: false });
+      await updateRecord("wallets", card.id, { creditBalanceToClear: 0, creditBalanceOverrideEnabled: false, ...dueDateUpdate });
       setEditingCard(undefined);
       props.onUpdated();
     } catch (reason) {
@@ -142,8 +156,9 @@ export default function CreditCardBills(props: { wallets: Wallet[]; allWallets: 
       <Show when={editingCard()}>
         <Modal title={`Balance to clear · ${editingCard()!.name}`} onClose={() => setEditingCard(undefined)}>
           <form class="form-grid credit-bill-edit-form" onSubmit={(event) => void saveOverride(event)}>
-            <label class="field field-wide">Amount to clear<div class="amount-currency-field"><input name="amount" type="number" min="0" step="0.01" required value={amount()} onInput={(event) => setAmount(event.currentTarget.value)} /><span>{(editingCard()!.currency || "GBP").toUpperCase()}</span></div></label>
-            <p class="field-hint field-wide">This amount stays fixed until you reset it. Reset uses the card's full current balance.</p>
+            <label class="field field-wide">Amount to clear<div class="amount-currency-field"><input name="amount" type="text" inputmode="decimal" required value={amount()} onInput={(event) => setAmount(constrainAmountInput(event.currentTarget.value))} onBlur={() => { const value = Number(amount()); if (amount() && Number.isFinite(value)) setAmount(value.toFixed(2)); }} /><span>{(editingCard()!.currency || "GBP").toUpperCase()}</span></div></label>
+            <label class="field field-wide">Due date for this bill<input name="dueDate" type="date" value={dueDate()} onInput={(event) => setDueDate(event.currentTarget.value)} /></label>
+            <p class="field-hint field-wide">Amount stays fixed until reset. Due date applies to this card's next payment; reset uses the card's full current balance.</p>
             <Show when={error()}><div class="field-wide"><Notice tone="error" message={error()} /></div></Show>
             <footer class="modal-actions field-wide"><Show when={editingCard()?.creditBalanceOverrideEnabled}><button class="button button-quiet" type="button" disabled={busy()} onClick={() => void resetOverride()}>Use full balance</button></Show><button class="button button-quiet" type="button" disabled={busy()} onClick={() => setEditingCard(undefined)}>Cancel</button><button class="button button-primary" type="submit" disabled={busy()}>{busy() ? "Saving…" : "Save amount"}</button></footer>
           </form>
