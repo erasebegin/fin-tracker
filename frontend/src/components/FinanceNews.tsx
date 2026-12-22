@@ -36,7 +36,7 @@ export default function FinanceNews() {
   return (
     <section ref={section} class="panel finance-news-panel" aria-label="Finance headlines">
       <header class="panel-heading finance-news-heading">
-        <div><div class="eyebrow">LATEST</div><h2>Finance headlines</h2></div>
+        <div><h2>Finance headlines</h2></div>
         <Show when={news()?.updatedAt}><small>Updated {formatTimestamp(news()!.updatedAt)}</small></Show>
       </header>
       <Show when={visible()} fallback={<p class="finance-news-state">Headlines load when you scroll here.</p>}>

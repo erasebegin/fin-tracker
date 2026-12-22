@@ -2,16 +2,22 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #1d2722;
-  background: #f6f7f4;
+  color: #19241f;
+  background: #f6f7f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #1d2722;
-  --muted: #78827c;
-  --line: #e8ebe6;
-  --green: #2f7b58;
-  --mint: #e6f1e9;
+  --ink: #19241f;
+  --muted: #65736c;
+  --line: #e5e9e6;
+  --green: #287a5d;
+  --mint: #eaf3ed;
+  --app-bg: #f6f7f5;
+  --card-bg: #ffffff;
+  --negative: #c45151;
+  --warning: #b7791f;
+  --radius-card: 16px;
+  --radius-button: 10px;
 }
 
 * { box-sizing: border-box; }

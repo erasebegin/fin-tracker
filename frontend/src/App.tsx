@@ -1,5 +1,5 @@
 import { A, Route, Router, useLocation, useNavigate } from "@solidjs/router";
-import { onCleanup, onMount, Show } from "solid-js";
+import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Plus } from "lucide-solid";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./routes/Dashboard";
@@ -11,6 +11,7 @@ import Objectives from "./routes/Objectives";
 import Settings from "./routes/Settings";
 import { authToken, startSessionKeepAlive } from "./lib/pocketbase";
 import "./styles/global.css";
+import "./styles/dashboard.css";
 
 const swipeTabPaths = ["/", "/transactions", "/wallets", "/categories", "/budgets", "/objectives"];
 
@@ -20,6 +21,13 @@ function Layout(props: { children?: import("solid-js").JSX.Element }) {
   let touchStart: { x: number; y: number } | undefined;
   const authenticatedRoute = () => location.pathname === "/settings" || Boolean(authToken());
   const hasPageAction = () => ["/categories", "/budgets", "/objectives"].includes(location.pathname);
+  const [sidebarCollapsed, setSidebarCollapsed] = createSignal(window.localStorage.getItem("fin-sidebar-collapsed") === "true");
+
+  function toggleSidebar() {
+    const collapsed = !sidebarCollapsed();
+    setSidebarCollapsed(collapsed);
+    window.localStorage.setItem("fin-sidebar-collapsed", String(collapsed));
+  }
 
   function startTabSwipe(event: TouchEvent) {
     touchStart = undefined;
@@ -50,8 +58,8 @@ function Layout(props: { children?: import("solid-js").JSX.Element }) {
   }
 
   return (
-    <div class="app-shell">
-      <Sidebar />
+    <div class="app-shell" classList={{ "sidebar-is-collapsed": sidebarCollapsed() }}>
+      <Sidebar collapsed={sidebarCollapsed()} onToggle={toggleSidebar} />
       <main class="main-content" onTouchStart={startTabSwipe} onTouchEnd={finishTabSwipe} onTouchCancel={() => { touchStart = undefined; }}>
         <Show when={authenticatedRoute()} fallback={
           <section class="page auth-required">
@@ -65,7 +73,7 @@ function Layout(props: { children?: import("solid-js").JSX.Element }) {
         </Show>
       </main>
       <Show when={authToken() && !hasPageAction()}>
-        <button class="floating-add-transaction" type="button" onClick={() => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } })} aria-label="Add transaction" title="Add transaction">
+        <button class="floating-add-transaction" classList={{ "dashboard-floating-action": location.pathname === "/" }} type="button" onClick={() => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } })} aria-label="Add transaction" title="Add transaction">
           <Plus size={21} strokeWidth={2.5} aria-hidden="true" />
           <span>Add transaction</span>
         </button>

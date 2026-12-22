@@ -54,6 +54,7 @@ export function calculateNetWorthHistory(
   transactions: Transaction[],
   now = new Date(),
   balanceAdjustments: BalanceAdjustment[] = [],
+  days = 30,
 ): NetWorthSeries[] {
   const groups = new Map<string, { balance: number; walletIds: Set<string>; movements: { date: number; amount: number }[] }>();
   const walletCurrencies = new Map<string, string>();
@@ -85,16 +86,17 @@ export function calculateNetWorthHistory(
   }
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Array.from({ length: 30 }, (_, index) => {
+  const pointCount = Math.max(2, Math.round(days));
+  const dates = Array.from({ length: pointCount }, (_, index) => {
     const day = new Date(today);
-    day.setDate(today.getDate() - 29 + index);
+    day.setDate(today.getDate() - pointCount + 1 + index);
     return day;
   });
 
   return [...groups.entries()].map(([currency, group]) => ({
     currency,
     accounts: group.walletIds.size,
-    points: days.map((date) => {
+    points: dates.map((date) => {
       const isToday = date.getTime() === today.getTime();
       const nextDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
       const movementAfterDay = group.movements
