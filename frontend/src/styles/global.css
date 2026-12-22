@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .avatar { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: #f1e8dc; color: #84674e; font-weight: 700; font-size: 12px; }
 .profile-copy { display: grid; gap: 2px; min-width: 0; }
 .profile-copy strong { font-size: 11px; font-weight: 600; }
-.profile-copy small { color: var(--muted); font-size: 10px; }
+.profile-copy small { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .profile-more { margin-left: auto; color: #87918a; font-size: 19px; }
 .main-content { min-height: 100vh; margin-left: 238px; }
 .page { width: min(1190px, 100%); margin: 0 auto; padding: 43px 48px 56px; }

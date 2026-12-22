@@ -11,6 +11,7 @@ Personal budgeting web app inspired by Cashew, built with Solid.js and PocketBas
 - Budgets, objectives, and tags
 - Description autocomplete with most-used category suggestions
 - Optional finance headlines powered by Marketaux, loaded only when scrolled into view
+- Public email/password signup and sign-in with protected app routes
 - Per-account financial data isolation enforced by PocketBase rules and hooks
 - Light/dark theme and mobile-friendly UI
 
@@ -90,6 +91,12 @@ Apply code changes, build, and verify:
 cd frontend
 pnpm build
 ```
+
+## Authentication
+
+Visitors can create an account at `/signup` with an email address and password. Registration signs them in automatically; returning users sign in at `/login`. Unauthenticated visitors are redirected to sign in, and the original destination is restored after authentication. Sign out is available under Settings.
+
+PocketBase provides the email/password authentication, so signup and sign-in work without an email server. The current flow does not require email verification. Email verification and password-recovery emails would require SMTP to be configured in PocketBase first.
 
 ## Account data isolation
 

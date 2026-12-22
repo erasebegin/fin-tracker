@@ -1,7 +1,8 @@
-import { A, Route, Router, useLocation, useNavigate } from "@solidjs/router";
+import { A, Navigate, Route, Router, useLocation, useNavigate } from "@solidjs/router";
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Plus } from "lucide-solid";
 import Sidebar from "./components/Sidebar";
+import Auth from "./routes/Auth";
 import Dashboard from "./routes/Dashboard";
 import Transactions from "./routes/Transactions";
 import Wallets from "./routes/Wallets";
@@ -12,14 +13,20 @@ import Settings from "./routes/Settings";
 import { authToken, startSessionKeepAlive } from "./lib/pocketbase";
 import "./styles/global.css";
 import "./styles/dashboard.css";
+import "./styles/auth.css";
 
 const swipeTabPaths = ["/", "/transactions", "/wallets", "/categories", "/budgets", "/objectives"];
+const authPaths = ["/login", "/signup"];
 
 function Layout(props: { children?: import("solid-js").JSX.Element }) {
   const location = useLocation();
   const navigate = useNavigate();
   let touchStart: { x: number; y: number } | undefined;
-  const authenticatedRoute = () => location.pathname === "/settings" || Boolean(authToken());
+  const authRoute = () => authPaths.includes(location.pathname);
+  const loginHref = () => {
+    const returnTo = `${location.pathname}${location.search}`;
+    return `/login?returnTo=${encodeURIComponent(returnTo)}`;
+  };
   const hasPageAction = () => ["/categories", "/budgets", "/objectives"].includes(location.pathname);
   const [sidebarCollapsed, setSidebarCollapsed] = createSignal(window.localStorage.getItem("fin-sidebar-collapsed") === "true");
 
@@ -58,27 +65,22 @@ function Layout(props: { children?: import("solid-js").JSX.Element }) {
   }
 
   return (
-    <div class="app-shell" classList={{ "sidebar-is-collapsed": sidebarCollapsed() }}>
-      <Sidebar collapsed={sidebarCollapsed()} onToggle={toggleSidebar} />
-      <main class="main-content" onTouchStart={startTabSwipe} onTouchEnd={finishTabSwipe} onTouchCancel={() => { touchStart = undefined; }}>
-        <Show when={authenticatedRoute()} fallback={
-          <section class="page auth-required">
-            <div class="eyebrow">PRIVATE WORKSPACE</div>
-            <h1>Sign in to continue</h1>
-            <p class="muted">PocketBase protects your financial records. Sign in with your app account to view and edit them.</p>
-            <A class="button button-primary" href="/settings">Open Settings <span aria-hidden="true">↗</span></A>
-          </section>
-        }>
-          {props.children}
-        </Show>
-      </main>
-      <Show when={authToken() && !hasPageAction()}>
-        <button class="floating-add-transaction" classList={{ "dashboard-floating-action": location.pathname === "/" }} type="button" onClick={() => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } })} aria-label="Add transaction" title="Add transaction">
-          <Plus size={21} strokeWidth={2.5} aria-hidden="true" />
-          <span>Add transaction</span>
-        </button>
+    <Show when={!authRoute()} fallback={props.children}>
+      <Show when={authToken()} fallback={<Navigate href={loginHref()} />}>
+        <div class="app-shell" classList={{ "sidebar-is-collapsed": sidebarCollapsed() }}>
+          <Sidebar collapsed={sidebarCollapsed()} onToggle={toggleSidebar} />
+          <main class="main-content" onTouchStart={startTabSwipe} onTouchEnd={finishTabSwipe} onTouchCancel={() => { touchStart = undefined; }}>
+            {props.children}
+          </main>
+          <Show when={!hasPageAction()}>
+            <button class="floating-add-transaction" classList={{ "dashboard-floating-action": location.pathname === "/" }} type="button" onClick={() => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } })} aria-label="Add transaction" title="Add transaction">
+              <Plus size={21} strokeWidth={2.5} aria-hidden="true" />
+              <span>Add transaction</span>
+            </button>
+          </Show>
+        </div>
       </Show>
-    </div>
+    </Show>
   );
 }
 
@@ -107,6 +109,8 @@ export default function App() {
 
   return (
     <Router root={Layout}>
+      <Route path="/login" component={() => <Auth mode="signin" />} />
+      <Route path="/signup" component={() => <Auth mode="signup" />} />
       <Route path="/" component={Dashboard} />
       <Route path="/transactions" component={Transactions} />
       <Route path="/wallets" component={Wallets} />

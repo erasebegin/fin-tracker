@@ -251,6 +251,19 @@ export async function login(identity: string, password: string): Promise<void> {
   setSession(response.token, response.record.email || response.record.username || identity);
 }
 
+export async function signUp(email: string, password: string, passwordConfirm: string): Promise<void> {
+  await request("/api/collections/users/records", {
+    method: "POST",
+    body: JSON.stringify({ email, password, passwordConfirm }),
+  });
+
+  try {
+    await login(email, password);
+  } catch {
+    throw new Error("Your account was created, but automatic sign-in didn’t complete. Open Sign in and try again.");
+  }
+}
+
 export function newSourceId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `fin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }

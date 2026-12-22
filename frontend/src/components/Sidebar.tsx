@@ -1,6 +1,7 @@
 import { A, useLocation } from "@solidjs/router";
 import { For, Show } from "solid-js";
 import { ArrowLeftRight, ChartPie, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings2, Tags, Target, Wallet } from "lucide-solid";
+import { currentSession } from "../lib/pocketbase";
 
 const links = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -13,6 +14,7 @@ const links = [
 
 export default function Sidebar(props: { collapsed: boolean; onToggle: () => void }) {
   const location = useLocation();
+  const email = () => currentSession()?.email || "Your account";
   return (
     <aside class="sidebar" classList={{ "is-collapsed": props.collapsed }}>
       <A class="brand" href="/" aria-label="Fin Tracker home">
@@ -49,9 +51,9 @@ export default function Sidebar(props: { collapsed: boolean; onToggle: () => voi
         <span class="nav-label">Collapse sidebar</span>
       </button>
       <div class="sidebar-footer">
-        <span class="avatar">C</span>
-        <span class="profile-copy"><strong>Personal space</strong><small>Private finances</small></span>
-        <span class="profile-more" aria-hidden="true">···</span>
+        <span class="avatar">{email().charAt(0).toUpperCase()}</span>
+        <span class="profile-copy"><strong>Personal space</strong><small title={email()}>{email()}</small></span>
+        <A class="profile-more" href="/settings" aria-label="Account settings" title="Account settings">···</A>
       </div>
     </aside>
   );
