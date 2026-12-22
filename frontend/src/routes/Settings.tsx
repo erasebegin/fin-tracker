@@ -95,7 +95,7 @@ export default function Settings() {
         </div>
       }>
         <section class="panel settings-panel auth-panel">
-          <div class="settings-section-heading"><div><div class="eyebrow">PRIVATE WORKSPACE</div><h2>Sign in</h2><p class="muted">Use your PocketBase app account to access financial records.</p></div><span class="status-pill status-muted">Protected API</span></div>
+          <div class="settings-section-heading"><div><div class="eyebrow">PRIVATE WORKSPACE</div><h2>Sign in</h2><p class="muted">Use your PocketBase app account to access its private financial records.</p></div><span class="status-pill status-muted">Protected API</span></div>
           <form class="form-grid login-form" onSubmit={(event) => void submitLogin(event)}>
             <label class="field field-wide">Email or username<input type="text" autocomplete="username" required value={email()} onInput={(event) => setEmail(event.currentTarget.value)} placeholder="you@example.com" /></label>
             <label class="field field-wide">Password<input type="password" autocomplete="current-password" required value={password()} onInput={(event) => setPassword(event.currentTarget.value)} /></label>

@@ -11,6 +11,7 @@ Personal budgeting web app inspired by Cashew, built with Solid.js and PocketBas
 - Budgets, objectives, and tags
 - Description autocomplete with most-used category suggestions
 - Optional finance headlines powered by Marketaux, loaded only when scrolled into view
+- Per-account financial data isolation enforced by PocketBase rules and hooks
 - Light/dark theme and mobile-friendly UI
 
 ## Stack
@@ -28,9 +29,11 @@ frontend/              Solid.js application
   src/lib/            PocketBase client, types, formatting helpers
 backend/
   pb_migrations/       PocketBase collections and schema migrations
-  pb_hooks/            PocketBase JavaScript hooks (finance news proxy/cache)
+  pb_hooks/            PocketBase JavaScript hooks (account ownership, finance news)
   pb_data/             Local PocketBase data (not committed)
   pb_public/           Built frontend assets (not committed)
+scripts/
+  seed-test-account.js Deterministic three-month demo account seeder
 docker-compose.yml     PocketBase service definition
 deploy.sh              Build frontend and copy output into backend/pb_public
 ```
@@ -69,7 +72,7 @@ Start PocketBase from the repository root:
 PocketBase migrations are applied automatically. Create an admin account on first use through `/_/` or the CLI:
 
 ```bash
-./backend/pocketbase admin create admin@example.com 'choose-a-password'
+./backend/pocketbase superuser create admin@example.com 'choose-a-password'
 ```
 
 In another terminal, start Vite:
@@ -86,6 +89,35 @@ Apply code changes, build, and verify:
 ```bash
 cd frontend
 pnpm build
+```
+
+## Account data isolation
+
+Every finance record has an `owner` relation to an app user. PocketBase collection rules restrict reads, updates, and deletes to that owner. The `backend/pb_hooks/ownership.pb.js` hook assigns ownership from the authenticated session on every API write, ignores client-side owner spoofing, and rejects relations to records owned by another account.
+
+The ownership migration preserves the original shared workspace by assigning its existing records to the oldest app user. Take a database backup before applying it to an existing installation. PocketBase superusers can still manage all records through the admin API.
+
+## Seed a three-month test account
+
+The demo seeder creates an isolated app user and fills the two previous calendar months plus the current month to date. Depending on the run date, it generates roughly 300 transactions, including recurring income and bills, daily spending, credit card payments, same-currency and GBP/EUR transfers, pending charges, budgets, savings goals, and tags. Wallet balances are calculated from the generated paid activity.
+
+Start PocketBase, then provide temporary superuser credentials and a strong password for the test user:
+
+```bash
+export PB_URL=http://127.0.0.1:8091
+export PB_ADMIN_EMAIL=admin@example.com
+export PB_ADMIN_PASSWORD='your-temporary-superuser-password'
+export PB_TEST_EMAIL=test@fin.local
+export PB_TEST_PASSWORD='choose-a-strong-test-password'
+node scripts/seed-test-account.js
+```
+
+The script refuses to run if the test account already contains finance records, so it cannot accidentally duplicate the dataset. It never deletes or rewrites another account's records. `DEMO_NOW=2026-12-22T12:00:00.000Z` can optionally be set for a reproducible reporting date.
+
+Run the deterministic dataset tests with:
+
+```bash
+node --test scripts/seed-test-account.test.js
 ```
 
 ## Deployment

@@ -1,6 +1,7 @@
 export interface BaseRecord {
   id: string;
   sourceId?: string;
+  owner?: string;
   created?: string;
   updated?: string;
 }
