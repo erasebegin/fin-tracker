@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createResource, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { useNavigate, useSearchParams } from "@solidjs/router";
+import { useLocation, useNavigate, useSearchParams } from "@solidjs/router";
 import Modal from "../components/Modal";
 import Notice from "../components/Notice";
 import Spinner from "../components/Spinner";
@@ -34,6 +34,7 @@ interface TransactionData {
 
 export default function Transactions() {
   const navigate = useNavigate();
+  const location = useLocation<{ returnAfterTransaction?: boolean }>();
   const [searchParams] = useSearchParams();
   const [revision, setRevision] = createSignal(0);
   const [data] = createResource<TransactionData, number>(revision, async () => {
@@ -72,13 +73,19 @@ export default function Transactions() {
   let descriptionInput!: HTMLInputElement;
   let transferFromInput!: HTMLSelectElement;
   let modalHistoryEntry = false;
+  let returnAfterTransaction = false;
 
   function closeEditor() {
     if (!dialog()) return;
+    const returnToPreviousScreen = returnAfterTransaction;
+    returnAfterTransaction = false;
     setDialog(false);
     setEditing(undefined);
     setTransferCounterpart(undefined);
-    if (modalHistoryEntry) {
+    if (returnToPreviousScreen) {
+      modalHistoryEntry = false;
+      window.history.back();
+    } else if (modalHistoryEntry) {
       modalHistoryEntry = false;
       window.history.back();
     }
@@ -87,6 +94,7 @@ export default function Transactions() {
   function handleModalPopState() {
     if (!dialog()) return;
     modalHistoryEntry = false;
+    returnAfterTransaction = false;
     setDialog(false);
     setEditing(undefined);
     setTransferCounterpart(undefined);
@@ -246,8 +254,9 @@ export default function Transactions() {
     setPage(1);
   }
 
-  function openEditor(transaction?: Transaction) {
+  function openEditor(transaction?: Transaction, returnToPreviousScreen = false) {
     setError("");
+    returnAfterTransaction = returnToPreviousScreen;
     const pair = transaction?.transferId
       ? (data()?.transactions ?? []).filter((item) => item.transferId === transaction.transferId)
       : [];
@@ -266,7 +275,7 @@ export default function Transactions() {
     setTransferFromAmount(outgoing ? String(Math.abs(outgoing.amount)) : "");
     setTransferToAmount(incoming ? String(Math.abs(incoming.amount)) : outgoing ? String(Math.abs(outgoing.amount)) : "");
     setTransferToAmountOverridden(Boolean(incoming && Math.abs(incoming.amount) !== Math.abs(outgoing?.amount ?? 0)));
-    if (!dialog()) {
+    if (!dialog() && !returnToPreviousScreen) {
       window.history.pushState(window.history.state, "", window.location.href);
       modalHistoryEntry = true;
     }
@@ -275,8 +284,9 @@ export default function Transactions() {
 
   createEffect(() => {
     if (searchParams.add !== "1" || data.loading || !data()) return;
+    const returnToPreviousScreen = Boolean(location.state?.returnAfterTransaction);
     navigate("/transactions", { replace: true });
-    if (!dialog()) openEditor();
+    if (!dialog()) openEditor(undefined, returnToPreviousScreen);
   });
 
   function changeTransactionType(next: TransactionType) {

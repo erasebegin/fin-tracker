@@ -65,7 +65,7 @@ function Layout(props: { children?: import("solid-js").JSX.Element }) {
         </Show>
       </main>
       <Show when={authToken() && !hasPageAction()}>
-        <button class="floating-add-transaction" type="button" onClick={() => navigate("/transactions?add=1")} aria-label="Add transaction" title="Add transaction">
+        <button class="floating-add-transaction" type="button" onClick={() => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } })} aria-label="Add transaction" title="Add transaction">
           <Plus size={21} strokeWidth={2.5} aria-hidden="true" />
           <span>Add transaction</span>
         </button>
