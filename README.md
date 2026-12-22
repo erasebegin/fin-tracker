@@ -2,6 +2,8 @@
 
 Personal budgeting web app inspired by Cashew, built with Solid.js and PocketBase.
 
+**Live app:** [https://fin.sunorbit.cloud](https://fin.sunorbit.cloud)
+
 ## Features
 
 - Wallet/account overview with balances and net worth history
