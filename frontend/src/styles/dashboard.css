@@ -54,7 +54,6 @@ h2 { margin-top: 0; font-size: 18px; font-weight: 600; letter-spacing: -.35px; }
 .dashboard-date { margin-top: 7px; color: var(--muted); font-size: 13px; }
 .dashboard-header-action { flex: 0 0 auto; }
 .floating-add-transaction.dashboard-floating-action { display: none; }
-.dashboard-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
 .balance-card { min-height: 138px; padding: 22px 24px 20px; }
 .summary-card-label { color: #526159; font-size: 13px; font-weight: 500; }
 .balance-value { margin-top: 17px; font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -.7px; }
@@ -94,9 +93,12 @@ h2 { margin-top: 0; font-size: 18px; font-weight: 600; letter-spacing: -.35px; }
 .dashboard-main-grid .transaction-name span { font-size: 10px; }
 
 /* Net worth: one surface, responsive chart, compact controls. */
-.net-worth-heading { align-items: center; padding-bottom: 5px; }
+.net-worth-heading { align-items: flex-start; padding-bottom: 5px; }
+.net-worth-summary { display: grid; min-width: 0; }
 .net-worth-title { display: flex; align-items: baseline; gap: 10px; }
 .net-worth-title > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.net-worth-figure { margin-top: 11px; font-size: 34px; font-weight: 650; letter-spacing: -1px; }
+.net-worth-summary .card-trend { margin-top: 8px; }
 .chart-range-selector { display: flex; flex: 0 0 auto; gap: 2px; padding: 3px; border: 1px solid #e7ebe7; border-radius: 10px; background: #f4f6f3; }
 .chart-range-selector button { min-width: 34px; height: 27px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent; color: #6a766e; font-size: 10px; font-weight: 600; }
 .chart-range-selector button:hover { color: var(--ink); }
@@ -212,7 +214,6 @@ html[data-theme="dark"] .dashboard-budget-more { border-color: #2a3930; }
 html[data-theme="dark"] .dashboard-budget-top > span { color: #e2c98b; }
 
 @media (max-width: 1100px) {
-  .dashboard-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-main-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "chart" "upcoming" "recent" "budgets"; }
 }
 
@@ -241,9 +242,8 @@ html[data-theme="dark"] .dashboard-budget-top > span { color: #e2c98b; }
   .sidebar > .nav-link .nav-label { display: none; }
   .dashboard-header-action { display: none; }
   .floating-add-transaction.dashboard-floating-action { display: inline-flex; }
-  .dashboard-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
   .balance-card { min-height: 126px; padding: 18px; }
-  .balance-card-hero .balance-value { font-size: 31px; }
+  .net-worth-figure { font-size: 30px; }
   .dashboard-main-grid { gap: 16px; }
   .panel-heading { padding: 18px 18px 14px; }
   .dashboard-main-grid .transaction-list { padding-right: 18px; padding-left: 18px; }
@@ -257,10 +257,9 @@ html[data-theme="dark"] .dashboard-budget-top > span { color: #e2c98b; }
   .page { padding-right: 13px; padding-left: 13px; }
   .dashboard-header { margin-bottom: 20px; }
   .dashboard-date { font-size: 12px; }
-  .dashboard-summary-grid { grid-template-columns: 1fr; gap: 9px; }
   .balance-card { min-height: 116px; }
   .balance-value { font-size: 25px; }
-  .balance-card-hero .balance-value { font-size: 32px; }
+  .net-worth-figure { font-size: 29px; }
   .net-worth-heading { align-items: flex-start; }
   .net-worth-title > span { display: none; }
   .chart-range-selector { width: 100%; margin-left: 0; }

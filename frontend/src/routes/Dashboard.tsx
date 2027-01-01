@@ -6,7 +6,6 @@ import { calculateNetWorthHistory, convertNetWorthHistory, groupTransferTransact
 import type { BalanceAdjustment, NetWorthSeries } from "../lib/finance";
 import type { AppSetting, Budget, Category, Transaction, Wallet } from "../lib/types";
 import { formatCurrency, normalizeColour } from "../lib/format";
-import BalanceCard from "../components/BalanceCard";
 import BudgetOverview from "../components/BudgetOverview";
 import NetWorthChart from "../components/NetWorthChart";
 import type { NetWorthRange } from "../components/NetWorthChart";
@@ -104,16 +103,11 @@ export default function Dashboard() {
   const [chartRange, setChartRange] = createSignal<NetWorthRange>("30D");
   const allWallets = () => overview()?.wallets ?? [];
   const wallets = () => allWallets().filter((wallet) => !wallet.archived);
-  const primaryWallet = () => wallets()[0];
   const baseCurrency = () => overview()?.baseCurrency ?? "GBP";
   const calculateHistory = (data: Overview, days: number): NetWorthSeries | undefined => {
     const byCurrency = calculateNetWorthHistory(wallets(), data.transactions, new Date(), data.balanceAdjustments, days);
     return convertNetWorthHistory(byCurrency, data.baseCurrency, data.exchangeRates);
   };
-  const summaryNetWorth = createMemo(() => {
-    const data = overview();
-    return data ? calculateHistory(data, 30) : undefined;
-  });
   const chartNetWorth = createMemo(() => {
     const data = overview();
     if (!data) return [];
@@ -133,35 +127,11 @@ export default function Dashboard() {
     }
     return [...totals.values()].sort((a, b) => a.currency.localeCompare(b.currency));
   };
-  const monthTransactions = () => (overview()?.transactions ?? []).filter((transaction) => {
-    const date = new Date(transaction.date);
-    return date.getFullYear() === now().getFullYear()
-      && date.getMonth() === now().getMonth()
-      && !transaction.transferId
-      && (!primaryWallet() || transaction.wallet === primaryWallet()?.id);
-  });
-  const incomeThisMonth = () => monthTransactions().filter((transaction) => transaction.income).reduce((sum, item) => sum + Math.abs(item.amount), 0);
-  const spentThisMonth = () => monthTransactions().filter((transaction) => !transaction.income).reduce((sum, item) => sum + Math.abs(item.amount), 0);
-  const cashFlowThisMonth = () => incomeThisMonth() - spentThisMonth();
-  const netWorthTrend = createMemo(() => {
-    const points = summaryNetWorth()?.points ?? [];
-    const first = points[0]?.amount ?? 0;
-    const latest = points.at(-1)?.amount ?? 0;
-    const change = latest - first;
-    const percentage = first === 0 ? 0 : Math.abs((change / first) * 100);
-    return {
-      direction: change > 0 ? "up" as const : change < 0 ? "down" as const : "flat" as const,
-      label: `${formatCurrency(Math.abs(change), baseCurrency())} (${percentage.toFixed(2)}%) over the last 30 days`,
-    };
-  });
   const category = (id?: string) => overview()?.categories.find((item) => item.id === id);
   const categoryName = (id?: string) => category(id)?.name ?? "Uncategorised";
   const wallet = (id?: string) => allWallets().find((item) => item.id === id);
   const recent = () => groupTransferTransactions(overview()?.transactions ?? []).slice(0, 7);
-  const currency = () => primaryWallet()?.currency || "GBP";
-  const monthLabel = () => new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(now());
   const todayLabel = () => new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now());
-  const monthlyDetail = () => `${monthLabel()} · ${primaryWallet()?.name ?? "Primary wallet"}`;
   const displayWalletIcon = (item: Wallet) => item.icon && !item.icon.toLowerCase().endsWith(".png") ? item.icon : item.name.slice(0, 1);
   const addTransaction = () => navigate("/transactions?add=1", { state: { returnAfterTransaction: true } });
 
@@ -174,12 +144,6 @@ export default function Dashboard() {
       <Show when={overview.error}><Notice title="Could not load your finances" message={String(overview.error.message || overview.error)} tone="error" /></Show>
       <Show when={overview.loading}><Spinner label="Loading your overview" /></Show>
       <Show when={overview()}>
-        <section class="balance-grid dashboard-summary-grid" aria-label="Financial summary">
-          <BalanceCard label="Net worth" amount={summaryNetWorth()?.points.at(-1)?.amount} currency={baseCurrency()} hero trend={summaryNetWorth() ? netWorthTrend().label : undefined} trendDirection={netWorthTrend().direction} detail={summaryNetWorth() ? undefined : wallets().length > 0 ? "Exchange rates unavailable" : "Add an account to see net worth"} />
-          <BalanceCard label="Income" amount={incomeThisMonth()} currency={currency()} detail={monthlyDetail()} accent="accent-income" />
-          <BalanceCard label="Expenses" amount={spentThisMonth()} currency={currency()} detail={monthlyDetail()} accent="accent-expense" />
-          <BalanceCard label="Cash flow" amount={cashFlowThisMonth()} currency={currency()} detail={monthlyDetail()} accent="accent-savings" />
-        </section>
         <section class="content-grid dashboard-main-grid">
           <NetWorthChart series={chartNetWorth()} baseCurrency={baseCurrency()} range={chartRange()} onRangeChange={setChartRange} />
           <div class="dashboard-upcoming"><CreditCardBills wallets={wallets()} allWallets={allWallets()} onUpdated={() => { void refetch(); }} /></div>

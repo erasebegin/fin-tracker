@@ -1,9 +1,20 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-solid";
 import type { NetWorthPoint, NetWorthSeries } from "../lib/finance";
 import { formatCurrency } from "../lib/format";
+import Amount from "./Amount";
 
 export const netWorthRanges = ["7D", "30D", "3M", "6M", "1Y", "All"] as const;
 export type NetWorthRange = typeof netWorthRanges[number];
+
+const rangeLabels: Record<NetWorthRange, string> = {
+  "7D": "over the last 7 days",
+  "30D": "over the last 30 days",
+  "3M": "over the last 3 months",
+  "6M": "over the last 6 months",
+  "1Y": "over the last year",
+  "All": "all time",
+};
 
 const colors = ["#287A5D", "#8570c2", "#d28a4b", "#4386c6", "#c35f72"];
 const negativeColor = "#C45151";
@@ -188,10 +199,35 @@ export default function NetWorthChart(props: {
   range: NetWorthRange;
   onRangeChange: (range: NetWorthRange) => void;
 }) {
+  const currentSeries = () => props.series[0];
+  const currentAmount = () => currentSeries()?.points.at(-1)?.amount;
+  const trend = createMemo(() => {
+    const points = currentSeries()?.points ?? [];
+    const first = points[0]?.amount ?? 0;
+    const latest = points.at(-1)?.amount ?? 0;
+    const change = latest - first;
+    const percentage = first === 0 ? 0 : Math.abs((change / first) * 100);
+    return {
+      direction: change > 0 ? "up" as const : change < 0 ? "down" as const : "flat" as const,
+      label: `${formatCurrency(Math.abs(change), props.baseCurrency)} (${percentage.toFixed(2)}%) ${rangeLabels[props.range]}`,
+    };
+  });
+
   return (
     <section class="panel net-worth-panel" aria-label={`Net worth in ${props.baseCurrency}`}>
       <div class="panel-heading net-worth-heading">
-        <div class="net-worth-title"><h2>Net worth</h2><Show when={props.series[0]}><span>{props.series[0].accounts} {props.series[0].accounts === 1 ? "account" : "accounts"}</span></Show></div>
+        <div class="net-worth-summary">
+          <div class="net-worth-title"><h2>Net worth</h2><Show when={currentSeries()}><span>{currentSeries()!.accounts} {currentSeries()!.accounts === 1 ? "account" : "accounts"}</span></Show></div>
+          <Show when={currentAmount() !== undefined}>
+            <div class="balance-value net-worth-figure"><Amount value={currentAmount()!} currency={props.baseCurrency} /></div>
+            <div class={`card-trend is-${trend().direction}`}>
+              <Show when={trend().direction === "up"}><ArrowUpRight size={14} aria-hidden="true" /></Show>
+              <Show when={trend().direction === "down"}><ArrowDownRight size={14} aria-hidden="true" /></Show>
+              <Show when={trend().direction === "flat"}><Minus size={14} aria-hidden="true" /></Show>
+              <span>{trend().label}</span>
+            </div>
+          </Show>
+        </div>
         <div class="chart-range-selector" role="group" aria-label="Net worth chart period">
           <For each={netWorthRanges}>{(range) => <button type="button" classList={{ active: props.range === range }} aria-pressed={props.range === range} onClick={() => props.onRangeChange(range)}>{range}</button>}</For>
         </div>
