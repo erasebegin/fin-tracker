@@ -216,10 +216,12 @@ textarea { resize: vertical; }
 .select-filter select, .inline-setting select { height: 36px; padding: 0 28px 0 10px; border: 1px solid #e7ebe6; border-radius: 8px; background: #fff; color: #66736a; font-size: 11px; }
 .date-field input { min-width: 128px; height: 36px; }
 .transaction-toolbar { flex-wrap: wrap; }
-.month-nav { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid #eef0ed; }
-.month-nav-step { display: inline-flex; justify-content: center; width: 32px; height: 32px; padding: 0; border-color: #e4e9e3; }
+.month-nav { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid #eef0ed; }
+.month-nav .month-nav-step { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border-color: #e4e9e3; }
+.month-nav .month-nav-step svg { flex: 0 0 auto; width: 16px; height: 16px; }
+.month-nav-center { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .month-nav-label { min-width: 150px; color: #344038; font-size: 13px; font-weight: 700; text-align: center; }
-.month-nav-today { min-height: 32px; margin-left: auto; border-color: #e4e9e3; color: #4d6a57; font-size: 10px; }
+.month-nav .month-nav-today { min-height: 32px; border-color: #e4e9e3; color: #4d6a57; font-size: 10px; }
 .transaction-day-row td { padding: 14px 15px 6px; border-bottom: 0; }
 .transaction-day-row:hover { background: transparent; }
 .transaction-day-heading { display: flex; align-items: center; gap: 10px; padding: 10px 2px 2px 0; }
@@ -231,12 +233,11 @@ textarea { resize: vertical; }
 .filter-toggle { flex: 0 0 auto; min-height: 36px; border-color: #e4e9e3; }
 .filter-toggle svg { color: #63866d; }
 .filter-count { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 20px; background: #eaf3ec; color: #34734d; font-size: 9px; }
-.filter-chevron { color: #87938a; font-size: 13px; }
 .transaction-filter-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 9px; width: 100%; padding-top: 4px; }
 .transaction-filter-panel[hidden] { display: none; }
 .transaction-filter-panel .select-filter { min-width: 0; }
 .transaction-filter-panel .select-filter select { width: 100%; }
-.transaction-filter-panel .date-filter-pair { grid-column: span 2; flex: initial; width: 100%; max-width: none; }
+.transaction-filter-panel .date-filter-pair { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; flex: initial; width: 100%; max-width: none; }
 .filter-reset { justify-self: end; min-height: 32px; padding: 0 10px; border: 0; border-radius: 7px; background: #f3f6f2; color: #607868; font-size: 10px; font-weight: 600; }
 .filter-reset:hover { background: #eaf3ec; }
 .header-icon-button { display: inline-flex; justify-content: center; width: 38px; height: 38px; padding: 0; }

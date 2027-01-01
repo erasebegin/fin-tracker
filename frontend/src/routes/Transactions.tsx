@@ -196,7 +196,8 @@ export default function Transactions() {
     const isTransfer = Boolean(transaction.transferId);
     const searchText = `${transaction.name} ${transaction.note ?? ""} ${viewCategoryName(view)} ${viewWalletLabel(view)}`.toLowerCase();
     const transactionDate = transaction.date?.slice(0, 10) ?? "";
-    const matchesMonth = transactionDate.slice(0, 7) === month();
+    const hasDateRange = Boolean(startDate() || endDate());
+    const matchesMonth = hasDateRange || transactionDate.slice(0, 7) === month();
     const matchesKind = kind() === "all"
       || (kind() === "transfer" ? isTransfer : !isTransfer && (kind() === "income" ? transaction.income : !transaction.income));
     const matchesWallet = walletId() === "all"
@@ -462,9 +463,11 @@ export default function Transactions() {
       <section class="panel page-panel">
         <div class="month-nav" role="group" aria-label="Month navigation">
           <button class="button button-quiet button-small month-nav-step" type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-          <span class="month-nav-label" aria-live="polite">{monthLabel()}</span>
+          <div class="month-nav-center">
+            <span class="month-nav-label" aria-live="polite">{monthLabel()}</span>
+            <Show when={month() !== currentMonth()}><button class="button button-quiet button-small month-nav-today" type="button" onClick={() => { setMonth(currentMonth()); setPage(1); }}>This month</button></Show>
+          </div>
           <button class="button button-quiet button-small month-nav-step" type="button" aria-label="Next month" onClick={() => shiftMonth(1)}><ChevronRight size={16} aria-hidden="true" /></button>
-          <Show when={month() !== currentMonth()}><button class="button button-quiet button-small month-nav-today" type="button" onClick={() => { setMonth(currentMonth()); setPage(1); }}>This month</button></Show>
         </div>
         <div class="toolbar transaction-toolbar">
           <div class="transaction-search-row">
@@ -472,7 +475,6 @@ export default function Transactions() {
             <button class="button button-quiet filter-toggle" type="button" aria-expanded={showFilters()} aria-controls="transaction-filters" onClick={() => setShowFilters((value) => !value)}>
               <Filter size={15} aria-hidden="true" /><span>Filters</span>
               <Show when={activeFilterCount() > 0}><span class="filter-count">{activeFilterCount()}</span></Show>
-              <span class="filter-chevron" aria-hidden="true">{showFilters() ? "⌃" : "⌄"}</span>
             </button>
           </div>
           <div id="transaction-filters" class="transaction-filter-panel" hidden={!showFilters()}>
