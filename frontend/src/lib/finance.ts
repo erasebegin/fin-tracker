@@ -49,6 +49,22 @@ export interface NetWorthSeries {
   points: NetWorthPoint[];
 }
 
+function transactionMovementTimestamp(transaction: Transaction): number {
+  const transactionDate = new Date(transaction.date);
+  const transactionTime = transactionDate.getTime();
+  if (!Number.isFinite(transactionTime)) return Number.NaN;
+
+  // Use PocketBase's automatic updated/created timestamp for same-day entries,
+  // since date-only transaction dates are normalized to noon.
+  const recordedTime = new Date(transaction.updated || transaction.created || "").getTime();
+  if (!Number.isFinite(recordedTime)) return transactionTime;
+  const recordedDate = new Date(recordedTime);
+  const isSameLocalDay = recordedDate.getFullYear() === transactionDate.getFullYear()
+    && recordedDate.getMonth() === transactionDate.getMonth()
+    && recordedDate.getDate() === transactionDate.getDate();
+  return isSameLocalDay ? recordedTime : transactionTime;
+}
+
 export function calculateNetWorthHistory(
   wallets: Wallet[],
   transactions: Transaction[],
@@ -70,7 +86,7 @@ export function calculateNetWorthHistory(
 
   for (const transaction of transactions) {
     const currency = transaction.wallet ? walletCurrencies.get(transaction.wallet) : undefined;
-    const timestamp = new Date(transaction.date).getTime();
+    const timestamp = transactionMovementTimestamp(transaction);
     if (!transaction.paid || !currency || !Number.isFinite(timestamp)) continue;
     groups.get(currency)!.movements.push({
       date: timestamp,
